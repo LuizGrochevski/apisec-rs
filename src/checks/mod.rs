@@ -1,7 +1,7 @@
 mod auth;
 mod headers;
-mod rate_limit;
 mod idor;
+mod rate_limit;
 
 use anyhow::Result;
 use reqwest::Client;

@@ -1,6 +1,6 @@
-use colored::*;
-use anyhow::Result;
 use crate::checks::{CheckResult, Severity};
+use anyhow::Result;
+use colored::*;
 
 pub fn print_terminal(results: &[CheckResult]) {
     if results.is_empty() {
@@ -18,11 +18,7 @@ pub fn print_terminal(results: &[CheckResult]) {
 
         println!(
             "[{}] {} {} — {} ({})",
-            severity_str,
-            r.method,
-            r.endpoint,
-            r.finding,
-            r.check_name
+            severity_str, r.method, r.endpoint, r.finding, r.check_name
         );
     }
 
@@ -53,9 +49,12 @@ pub fn to_markdown(results: &[CheckResult], target: &str) -> String {
     md.push_str(&format!("**Target:** `{}`\n\n", target));
     md.push_str(&format!("**Total findings:** {}\n\n", results.len()));
 
-    let count_of = |sev: &str| results.iter()
-        .filter(|r| severity_label(&r.severity) == sev)
-        .count();
+    let count_of = |sev: &str| {
+        results
+            .iter()
+            .filter(|r| severity_label(&r.severity) == sev)
+            .count()
+    };
 
     md.push_str("| Severity | Count |\n|---|---|\n");
     for sev in ["HIGH", "MEDIUM", "LOW", "INFO"] {
@@ -64,7 +63,8 @@ pub fn to_markdown(results: &[CheckResult], target: &str) -> String {
     md.push('\n');
 
     for sev in ["HIGH", "MEDIUM", "LOW", "INFO"] {
-        let group: Vec<&CheckResult> = results.iter()
+        let group: Vec<&CheckResult> = results
+            .iter()
             .filter(|r| severity_label(&r.severity) == sev)
             .collect();
 

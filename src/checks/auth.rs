@@ -23,10 +23,7 @@ pub async fn run(
             url = format!("{}?{}", url, query_string);
         }
 
-        let mut req = client.request(
-            ep.method.parse().unwrap_or(reqwest::Method::GET),
-            &url,
-        );
+        let mut req = client.request(ep.method.parse().unwrap_or(reqwest::Method::GET), &url);
 
         if let Some(schema) = &ep.request_body_schema {
             let body = spec::generate_example_body(spec, schema);
@@ -50,7 +47,9 @@ pub async fn run(
                         ),
                     });
                 } else if status != 401 && status != 403 {
-                    let body_snippet: String = r.text().await
+                    let body_snippet: String = r
+                        .text()
+                        .await
                         .unwrap_or_default()
                         .chars()
                         .take(150)

@@ -1,5 +1,5 @@
-use anyhow::{Result, Context, bail};
-use serde::{Serialize, Deserialize};
+use anyhow::{bail, Context, Result};
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -39,17 +39,19 @@ fn parse_raw(raw_text: &str) -> Result<Value> {
     if let Ok(json) = serde_json::from_str::<Value>(raw_text) {
         return Ok(json);
     }
-    let yaml: Value = serde_yaml::from_str(raw_text)
-        .context("spec is neither valid JSON nor valid YAML")?;
+    let yaml: Value =
+        serde_yaml::from_str(raw_text).context("spec is neither valid JSON nor valid YAML")?;
     Ok(yaml)
 }
 
 pub fn parse_endpoints(spec: &Value) -> Result<Vec<Endpoint>> {
-    let paths = spec.get("paths")
+    let paths = spec
+        .get("paths")
         .and_then(|p| p.as_object())
         .context("spec has no 'paths' object")?;
 
-    let global_security_present = spec.get("security")
+    let global_security_present = spec
+        .get("security")
         .and_then(|s| s.as_array())
         .map(|arr| !arr.is_empty())
         .unwrap_or(false);
@@ -69,7 +71,8 @@ pub fn parse_endpoints(spec: &Value) -> Result<Vec<Endpoint>> {
         for method in http_methods {
             if let Some(operation) = path_item.get(method) {
                 let requires_auth = match operation.get("security") {
-                    Some(sec_arr) => sec_arr.as_array()
+                    Some(sec_arr) => sec_arr
+                        .as_array()
                         .map(|arr| !arr.is_empty())
                         .unwrap_or(false),
                     None => global_security_present,
@@ -91,7 +94,8 @@ pub fn parse_endpoints(spec: &Value) -> Result<Vec<Endpoint>> {
                     }
                 }
 
-                let request_body_schema = operation.get("requestBody")
+                let request_body_schema = operation
+                    .get("requestBody")
                     .and_then(|rb| rb.get("content"))
                     .and_then(|c| c.get("application/json"))
                     .and_then(|aj| aj.get("schema"))
@@ -138,7 +142,11 @@ fn extract_query_params(parameters: Option<&Value>) -> Vec<QueryParam> {
                 if let Some(name) = p.get("name").and_then(|n| n.as_str()) {
                     let required = p.get("required").and_then(|r| r.as_bool()).unwrap_or(false);
                     let schema = p.get("schema").cloned().unwrap_or(Value::Null);
-                    result.push(QueryParam { name: name.to_string(), required, schema });
+                    result.push(QueryParam {
+                        name: name.to_string(),
+                        required,
+                        schema,
+                    });
                 }
             }
         }
@@ -164,7 +172,8 @@ pub fn substitute_path_params(path: &str, params: &[String]) -> String {
 /// filled with a minimal valid value (enum's first option, or a type-based
 /// dummy). Optional params are left out to keep the request minimal.
 pub fn build_query_string(spec: &Value, query_params: &[QueryParam]) -> String {
-    let pairs: Vec<String> = query_params.iter()
+    let pairs: Vec<String> = query_params
+        .iter()
         .filter(|q| q.required)
         .map(|q| {
             let value = generate_example_body(spec, &q.schema);
@@ -219,17 +228,27 @@ fn generate_example_inner(spec: &Value, schema: &Value, depth: usize) -> Value {
 
     let schema_type = resolved.get("type").and_then(|t| t.as_str());
 
-    if schema_type == Some("object") || (schema_type.is_none() && resolved.get("properties").is_some()) {
+    if schema_type == Some("object")
+        || (schema_type.is_none() && resolved.get("properties").is_some())
+    {
         let mut obj = serde_json::Map::new();
         if let Some(props) = resolved.get("properties").and_then(|p| p.as_object()) {
-            let required: Vec<String> = resolved.get("required")
+            let required: Vec<String> = resolved
+                .get("required")
                 .and_then(|r| r.as_array())
-                .map(|arr| arr.iter().filter_map(|v| v.as_str().map(String::from)).collect())
+                .map(|arr| {
+                    arr.iter()
+                        .filter_map(|v| v.as_str().map(String::from))
+                        .collect()
+                })
                 .unwrap_or_default();
 
             for (key, prop_schema) in props {
                 if required.is_empty() || required.contains(key) {
-                    obj.insert(key.clone(), generate_example_inner(spec, prop_schema, depth + 1));
+                    obj.insert(
+                        key.clone(),
+                        generate_example_inner(spec, prop_schema, depth + 1),
+                    );
                 }
             }
         }
@@ -243,7 +262,10 @@ fn generate_example_inner(spec: &Value, schema: &Value, depth: usize) -> Value {
         }
         Some("string") => {
             if let Some(enum_vals) = resolved.get("enum").and_then(|e| e.as_array()) {
-                enum_vals.first().cloned().unwrap_or_else(|| Value::String("test".into()))
+                enum_vals
+                    .first()
+                    .cloned()
+                    .unwrap_or_else(|| Value::String("test".into()))
             } else {
                 Value::String("test".into())
             }

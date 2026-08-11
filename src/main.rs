@@ -1,12 +1,15 @@
-use clap::Parser;
 use anyhow::Result;
+use clap::Parser;
 
-mod spec;
 mod checks;
 mod report;
+mod spec;
 
 #[derive(Parser)]
-#[command(name = "apisec-rs", about = "API security tester driven by OpenAPI/Swagger specs")]
+#[command(
+    name = "apisec-rs",
+    about = "API security tester driven by OpenAPI/Swagger specs"
+)]
 struct Cli {
     /// Path to local spec file (json/yaml) or URL to a spec
     #[arg(short, long)]
@@ -39,13 +42,24 @@ async fn main() -> Result<()> {
     println!("Loaded {} endpoints from spec", endpoints.len());
 
     let client = reqwest::Client::new();
-    let results = checks::run_all(&client, &cli.target, &endpoints, &spec_source, cli.token.as_deref()).await?;
+    let results = checks::run_all(
+        &client,
+        &cli.target,
+        &endpoints,
+        &spec_source,
+        cli.token.as_deref(),
+    )
+    .await?;
 
     report::print_terminal(&results);
 
     if let Some(format) = cli.output {
         let out_path = cli.out_file.unwrap_or_else(|| {
-            if format == "json" { "report.json".to_string() } else { "report.md".to_string() }
+            if format == "json" {
+                "report.json".to_string()
+            } else {
+                "report.md".to_string()
+            }
         });
 
         let content = match format.as_str() {

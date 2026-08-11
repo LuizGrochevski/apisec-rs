@@ -28,7 +28,9 @@ pub async fn run(
             continue;
         }
 
-        let id_params: Vec<&String> = ep.path_params.iter()
+        let id_params: Vec<&String> = ep
+            .path_params
+            .iter()
             .filter(|p| p.to_lowercase().contains("id"))
             .collect();
         if id_params.len() != 1 {
