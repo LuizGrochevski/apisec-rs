@@ -1,68 +1,85 @@
 # apisec-rs 🛡️🦀
 
+**English** | [Português (BR)](README.pt-BR.md)
+
 ![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)
 ![Tokio](https://img.shields.io/badge/Tokio-async-blue?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20Android%20(Termux)-green?style=for-the-badge)
 ![OWASP](https://img.shields.io/badge/OWASP-API%20Top%2010-red?style=for-the-badge)
-![License](https://img.shields.io/badge/License-Educational-orange?style=for-the-badge)
+[![CI](https://github.com/LuizGrochevski/apisec-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/LuizGrochevski/apisec-rs/actions/workflows/ci.yml)
+![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 
-apisec-rs é uma ferramenta de teste de segurança de APIs desenvolvida em **Rust**, que lê uma spec **OpenAPI/Swagger** e testa uma API rodando de verdade em busca de falhas comuns — indo além da validação de conformidade com a spec e partindo para tentativas reais de exploração.
+apisec-rs is an API security testing tool written in **Rust**. It reads an **OpenAPI/Swagger** spec and tests a live API for common flaws — going beyond spec-conformance validation into real exploitation attempts.
 
-Faz parte da mesma família de projetos de segurança que o **[Sentinel-RS](https://github.com/LuizGrochevski/Sentinel-RS)**, **Subleak-RS** e **TrapRS**.
-
----
-
-## 🚀 Funcionalidades
-
-- 📥 Leitura de spec **OpenAPI/Swagger** local (JSON/YAML) ou via URL
-- 🔓 Detecção de **autenticação quebrada** (OWASP API2) com requisições reais e schema-válidas
-- 🕵️ Detecção heurística de **IDOR/BOLA** (OWASP API1)
-- 🧱 Verificação de **headers de segurança ausentes** (HSTS, CSP, X-Frame-Options, X-Content-Type-Options)
-- 🚦 Verificação de **rate limiting ausente** via burst de requisições
-- 🧬 Geração automática de **payloads mínimos válidos** a partir do schema (resolução de `$ref`, campos obrigatórios)
-- 🔗 Substituição automática de **path params e query params** obrigatórios com valores dummy
-- 📊 Exportação de relatórios em **JSON e Markdown**, além do terminal colorido
+It belongs to the same family of security projects as **[Sentinel-RS](https://github.com/LuizGrochevski/Sentinel-RS)**, **Subleak-RS** and **TrapRS**.
 
 ---
 
-## 🧠 Arquitetura
+## ⚡ Quick start
+
+```bash
+cargo install --git https://github.com/LuizGrochevski/apisec-rs
+apisec-rs --spec ./openapi.json --target https://api.example.com
+```
+
+---
+
+## 🚀 Features
+
+- 📥 Reads a local **OpenAPI/Swagger** spec (JSON/YAML) or one from a URL
+- 🔓 **Broken authentication** detection (OWASP API2) with real, schema-valid requests
+- 🕵️ Heuristic **IDOR/BOLA** detection (OWASP API1)
+- 🧱 **Missing security headers** check (HSTS, CSP, X-Frame-Options, X-Content-Type-Options)
+- 🚦 **Missing rate limiting** check via a burst of requests
+- 🧬 Automatic generation of **minimal valid payloads** from the schema (`$ref` resolution, required fields)
+- 🔗 Automatic substitution of required **path and query params** with dummy values
+- 📊 Report export in **JSON and Markdown**, plus colored terminal output
+
+---
+
+## 🧠 Architecture
 
 ```
-OpenAPI/Swagger Spec (arquivo ou URL)
+OpenAPI/Swagger spec (file or URL)
    ↓
-Parser de Spec (resolução de $ref, path/query params, request body)
+Spec parser ($ref resolution, path/query params, request body)
    ↓
-Geração de Requisições Reais (payload mínimo válido)
+Real request generation (minimal valid payload)
    ↓
-Checks Concorrentes
-   ├── Broken Authentication (2xx sem token = confirmado)
-   ├── IDOR/BOLA (múltiplos IDs retornando sucesso)
+Concurrent checks
+   ├── Broken Authentication (2xx without a token = confirmed)
+   ├── IDOR/BOLA (multiple IDs returning success)
    ├── Missing Security Headers
-   └── Missing Rate Limiting (burst de requisições)
+   └── Missing Rate Limiting (burst of requests)
    ↓
-Relatório (terminal colorido, JSON, Markdown)
+Report (colored terminal, JSON, Markdown)
 ```
 
 ---
 
-## 🛠️ Tecnologias
+## 🛠️ Tech stack
 
-| Tecnologia | Uso |
+| Technology | Purpose |
 |---|---|
-| Rust | Linguagem principal |
-| Tokio | Runtime assíncrono |
-| Reqwest | Cliente HTTP |
+| Rust | Main language |
+| Tokio | Async runtime |
+| Reqwest | HTTP client |
 | Clap | CLI arguments |
-| Serde / serde_json | Serialização JSON |
-| serde_yaml | Parsing de specs YAML |
-| Colored | Output colorido no terminal |
-| Anyhow | Tratamento de erros |
+| Serde / serde_json | JSON serialization |
+| serde_yaml | YAML spec parsing |
+| Colored | Colored terminal output |
+| Anyhow | Error handling |
 
 ---
 
-## 📦 Instalação
+## 📦 Installation
 
-### Linux
+### With cargo
+```bash
+cargo install --git https://github.com/LuizGrochevski/apisec-rs
+```
+
+### From source (Linux)
 ```bash
 git clone https://github.com/LuizGrochevski/apisec-rs.git
 cd apisec-rs
@@ -80,21 +97,21 @@ cargo build --release
 
 ---
 
-## 📄 Exemplos de uso
+## 📄 Usage examples
 
-**Teste básico contra uma API pública**
+**Basic test against a public API**
 ```bash
 ./apisec-rs \
   --spec https://petstore3.swagger.io/api/v3/openapi.json \
   --target https://petstore3.swagger.io/api/v3
 ```
 
-**Com token de autenticação (usado nos checks que precisam de sessão válida)**
+**With an auth token (used by the checks that need a valid session)**
 ```bash
-./apisec-rs --spec ./openapi.json --target https://api.exemplo.com --token SEU_TOKEN_AQUI
+./apisec-rs --spec ./openapi.json --target https://api.example.com --token YOUR_TOKEN_HERE
 ```
 
-**Exportando relatório em Markdown**
+**Exporting a Markdown report**
 ```bash
 ./apisec-rs \
   --spec https://petstore3.swagger.io/api/v3/openapi.json \
@@ -102,14 +119,14 @@ cargo build --release
   --output markdown --out-file report.md
 ```
 
-**Exportando relatório em JSON**
+**Exporting a JSON report**
 ```bash
-./apisec-rs --spec ./openapi.json --target https://api.exemplo.com --output json --out-file report.json
+./apisec-rs --spec ./openapi.json --target https://api.example.com --output json --out-file report.json
 ```
 
 ---
 
-## 📊 Exemplo de saída
+## 📊 Sample output
 
 ```
 Loaded 19 endpoints from spec
@@ -127,44 +144,47 @@ Report written to report.md
 
 ## 🔓 Broken Authentication (OWASP API2)
 
-Para cada endpoint que a spec declara como exigindo autenticação, o apisec-rs monta uma requisição **real e schema-válida** (com body e path/query params preenchidos) e a envia **sem nenhum token**.
+For every endpoint the spec declares as requiring authentication, apisec-rs builds a **real, schema-valid** request (with body and path/query params filled in) and sends it **without any token**.
 
-- Um retorno **2xx** é reportado como **HIGH confirmado** — prova real de que a autenticação foi contornada.
-- Um retorno **400/404/500** é reportado separadamente como **inconclusivo** (com trecho da resposta), já que um erro de validação não prova nada sobre a autenticação em si.
+- A **2xx** response is reported as a **confirmed HIGH** — real proof that authentication was bypassed.
+- A **400/404/500** response is reported separately as **inconclusive** (with an excerpt of the response), since a validation error proves nothing about authentication itself.
 
-Essa distinção elimina falsos positivos que ferramentas mais simples costumam gerar ao tratar qualquer resposta não-401/403 como uma falha de segurança.
+This distinction removes the false positives that simpler tools tend to produce by treating any non-401/403 response as a security failure.
 
 ---
 
 ## 🕵️ IDOR / BOLA (OWASP API1)
 
-Para endpoints `GET` com um único path param do tipo ID, o apisec-rs testa múltiplos valores (incluindo IDs fora do range esperado). Se dois ou mais retornarem sucesso sem nenhuma diferenciação de dono observável, o achado é reportado como **MEDIUM** para verificação manual — a confirmação total de IDOR exige duas contas de usuário reais, então a ferramenta é honesta sobre essa limitação.
+For `GET` endpoints with a single ID-type path param, apisec-rs tries several values (including IDs outside the expected range). If two or more return success with no observable ownership differentiation, the finding is reported as **MEDIUM** for manual verification — fully confirming an IDOR requires two real user accounts, so the tool is honest about that limitation.
 
 ---
 
 ## 🛣️ Roadmap
 
-- [x] Parsing de spec OpenAPI/Swagger (arquivo local ou URL)
-- [x] Geração de payloads reais a partir do schema (resolução de `$ref`)
-- [x] Substituição de path e query params obrigatórios
-- [x] Check de autenticação quebrada (sem falsos positivos)
-- [x] Check heurístico de IDOR/BOLA
-- [x] Check de headers de segurança ausentes
-- [x] Check de rate limiting ausente
-- [x] Exportação de relatório em JSON e Markdown
-- [ ] Suporte a fluxos OAuth2/API-key nos checks autenticados
-- [ ] Taxa de requisição configurável no check de rate limiting
-- [ ] Exportação de relatório em HTML
+- [x] OpenAPI/Swagger spec parsing (local file or URL)
+- [x] Real payload generation from the schema (`$ref` resolution)
+- [x] Substitution of required path and query params
+- [x] Broken authentication check (no false positives)
+- [x] Heuristic IDOR/BOLA check
+- [x] Missing security headers check
+- [x] Missing rate limiting check
+- [x] Report export in JSON and Markdown
+- [ ] OAuth2/API-key flow support in authenticated checks
+- [ ] Configurable request rate in the rate limiting check
+- [ ] HTML report export
 
 ---
 
-## 👨‍💻 Autor
+## 👨‍💻 Author
 
 **Luiz Felipe Grochevski** — [LinkedIn](https://www.linkedin.com/in/luiz-felipe-grochevski) | [GitHub](https://github.com/LuizGrochevski)
 
 ---
 
-## ⚠️ Aviso
+## ⚠️ Disclaimer
 
-Este projeto é destinado exclusivamente para fins educacionais, laboratoriais e auditorias autorizadas em ambientes controlados. Use apenas contra APIs próprias ou com permissão explícita — a ferramenta envia requisições não autenticadas, incluindo operações de escrita (POST/PUT/DELETE), ao alvo.
+This project is intended solely for educational and lab purposes and for authorized audits in controlled environments. Only use it against your own APIs or with explicit permission — the tool sends unauthenticated requests, including write operations (POST/PUT/DELETE), to the target.
 
+## License
+
+[MIT](LICENSE)
